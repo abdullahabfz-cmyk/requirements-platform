@@ -272,10 +272,13 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(
       <div class="sb-item" id="nav-settings" onclick="goTo('settings',this)"><i class="ti ti-settings"></i><span class="sb-label"> الإعدادات</span></div>
     </div>
     <div class="sb-user">
-      <div class="sb-av" id="sb-av">؟</div>
-      <div class="sb-uinfo"><div class="sb-uname" id="sb-uname">...</div><div class="sb-urole" id="sb-urole">...</div></div>
-      <div class="sb-label" style="margin-right:auto"><span onclick="logout()" title="تسجيل الخروج" style="cursor:pointer;color:rgba(255,255,255,0.5);font-size:16px" class="ti ti-logout"></span></div>
-    </div>
+  <div class="sb-av" id="sb-av">؟</div>
+  <div class="sb-uinfo"><div class="sb-uname" id="sb-uname">...</div><div class="sb-urole" id="sb-urole">...</div></div>
+</div>
+<div onclick="logout()" style="padding:10px 12px;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:8px;cursor:pointer;color:rgba(255,255,255,0.6);font-size:12px;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+  <i class="ti ti-logout" style="font-size:15px"></i>
+  <span class="sb-label">تسجيل الخروج</span>
+</div>
   </aside>
 
   <main class="main">
