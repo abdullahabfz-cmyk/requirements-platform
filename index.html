@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منصة المتطلبات</title>
+<title>منصة إدارة المتطلبات</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -274,6 +274,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(
     <div class="sb-user">
       <div class="sb-av" id="sb-av">؟</div>
       <div class="sb-uinfo"><div class="sb-uname" id="sb-uname">...</div><div class="sb-urole" id="sb-urole">...</div></div>
+      <div class="sb-label" style="margin-right:auto"><span onclick="logout()" title="تسجيل الخروج" style="cursor:pointer;color:rgba(255,255,255,0.5);font-size:16px" class="ti ti-logout"></span></div>
     </div>
   </aside>
 
@@ -423,7 +424,7 @@ const H = () => ({'apikey':SUPABASE_KEY,'Authorization':`Bearer ${localStorage.g
 // ─── API ──────────────────────────────────────
 const api = {
   async sendOTP(email){
-    const r=await fetch(`${SUPABASE_URL}/auth/v1/magiclink`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+    const r=await fetch(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
     return r.ok;
   },
   async verifyOTP(email,otp){
@@ -864,10 +865,14 @@ async function changeRole(id,role){await api.upd('profiles',id,{role});profiles=
 // ─── CRUD ───────────────────────────────────────
 async function createWorkFile(){
   const name=document.getElementById('wf-name').value.trim();if(!name)return;
-  const wf=await api.ins('work_files',{name,description:document.getElementById('wf-desc').value.trim(),icon:document.getElementById('wf-icon').value,color:document.getElementById('wf-color').value,created_by:currentUser.id});
-  if(wf){workFiles.push(wf);renderWFNav();renderMain();}
-  closeModal('new-wf');document.getElementById('wf-name').value='';document.getElementById('wf-desc').value='';
-  showToast('✓ تم إنشاء ملف العمل');
+  const wf=await api.ins('work_files',{name,description:document.getElementById('wf-desc').value.trim(),icon:document.getElementById('wf-icon').value,color:document.getElementById('wf-color').value});
+  if(wf){
+    workFiles.push(wf);renderWFNav();renderMain();
+    closeModal('new-wf');document.getElementById('wf-name').value='';document.getElementById('wf-desc').value='';
+    showToast('✓ تم إنشاء ملف العمل');
+  } else {
+    showToast('⚠️ تعذّر إنشاء ملف العمل، حاول مجدداً');
+  }
 }
 
 async function createEntity(){
