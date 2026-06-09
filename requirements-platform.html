@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة المتطلبات</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#006944;--gl:#E8F4F0;--gd:#004D33;
+  --red:#C62828;--redl:#FFEBEE;
+  --amber:#F57F17;--ambl:#FFF8E1;
+  --blue:#1565C0;--bluel:#E3F2FD;
+  --border:#E2E8F0;--text:#1A202C;--text2:#4A5568;--text3:#718096;
+  --gray:#F7FAFC;--bg:#F0F4F8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* ─── Auth ─── */
+.auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:var(--g);}
+.auth-card{background:#fff;border-radius:12px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.auth-logo-icon{width:40px;height:40px;background:var(--gl);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.auth-logo-text{font-size:16px;font-weight:600;color:var(--g);}
+.auth-logo-sub{font-size:11px;color:var(--text3);}
+.auth-title{font-size:20px;font-weight:600;color:var(--text);margin:20px 0 4px;}
+.auth-sub{font-size:13px;color:var(--text3);margin-bottom:24px;}
+.auth-step{display:none;}
+.auth-step.active{display:block;}
+.field-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:block;}
+.field-input{width:100%;background:var(--gray);border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;padding:10px 14px;border-radius:8px;outline:none;transition:border-color .15s;margin-bottom:14px;}
+.field-input:focus{border-color:var(--g);background:#fff;}
+.field-input.otp{letter-spacing:8px;font-size:22px;text-align:center;font-weight:600;}
+.auth-btn{width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;}
+.auth-btn:hover{background:var(--gd);}
+.auth-btn:disabled{opacity:.5;cursor:not-allowed;}
+.auth-msg{font-size:12px;margin-top:8px;text-align:center;color:var(--text3);}
+.auth-msg.error{color:var(--red);}
+.auth-back{font-size:12px;color:var(--g);cursor:pointer;margin-top:10px;text-align:center;}
+.otp-hint{font-size:13px;color:var(--text2);text-align:center;margin-bottom:14px;line-height:1.6;}
+.countdown{color:var(--amber);font-weight:500;}
+
+/* ─── App Layout ─── */
+.app{display:none;height:100vh;overflow:hidden;}
+.app.show{display:flex;}
+.sb{width:220px;background:var(--g);display:flex;flex-direction:column;flex-shrink:0;transition:width .25s ease;overflow:hidden;}
+.sb.collapsed{width:48px;}
+.sb-logo{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:10px;min-height:54px;}
+.sb-logo-icon{width:30px;height:30px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-logo-text{white-space:nowrap;overflow:hidden;}
+.sb-logo-title{font-size:13px;font-weight:500;color:#fff;}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,0.5);}
+.sb-nav{flex:1;padding:6px 0;overflow-y:auto;overflow-x:hidden;}
+.sb-section{font-size:10px;color:rgba(255,255,255,0.4);padding:8px 12px 3px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;transition:opacity .2s;}
+.sb.collapsed .sb-section{opacity:0;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:12px;color:rgba(255,255,255,0.7);cursor:pointer;margin:1px 5px;border-radius:6px;transition:all .15s;white-space:nowrap;}
+.sb-item:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.sb-item.active{background:rgba(255,255,255,0.18);color:#fff;font-weight:500;}
+.sb-item i{font-size:15px;width:16px;text-align:center;flex-shrink:0;}
+.sb-label{overflow:hidden;transition:opacity .2s;white-space:nowrap;}
+.sb.collapsed .sb-label{opacity:0;width:0;}
+.sb-badge{margin-right:auto;background:rgba(255,255,255,0.18);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;flex-shrink:0;transition:opacity .2s;}
+.sb.collapsed .sb-badge{opacity:0;width:0;padding:0;}
+.sb-user{padding:10px 11px;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:8px;min-height:48px;}
+.sb-av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:500;flex-shrink:0;}
+.sb-uinfo{overflow:hidden;white-space:nowrap;transition:opacity .2s;}
+.sb.collapsed .sb-uinfo{opacity:0;width:0;}
+.sb-uname{font-size:11px;color:#fff;font-weight:500;}
+.sb-urole{font-size:10px;color:rgba(255,255,255,0.5);}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{height:52px;padding:0 16px;border-bottom:1px solid var(--border);background:#fff;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.toggle-btn{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.toggle-btn:hover{background:var(--gray);}
+.breadcrumb{flex:1;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3);overflow:hidden;}
+.breadcrumb strong{color:var(--text);}
+.tb-actions{display:flex;gap:6px;flex-shrink:0;}
+.btn{padding:6px 12px;font-size:12px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit;}
+.btn-p{background:var(--g);color:#fff;border:none;}
+.btn-p:hover{background:var(--gd);}
+.btn-o{background:#fff;color:var(--text2);border:1px solid var(--border);}
+.btn-o:hover{background:var(--gray);}
+.btn-danger{background:#fff;color:var(--red);border:1px solid var(--border);}
+.btn-danger:hover{background:var(--redl);}
+.content{flex:1;overflow-y:auto;padding:16px 18px;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-thumb{background:#CBD5E0;border-radius:4px;}
+
+/* ─── Alerts ─── */
+.alert-bar{background:#FFFBEB;border:1px solid #FCD34D;border-radius:8px;padding:9px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.alert-dot{width:7px;height:7px;border-radius:50%;background:#F59E0B;flex-shrink:0;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* ─── Stats ─── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.stat{background:#fff;border-radius:8px;padding:12px 13px;border:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.stat-ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stat-n{font-size:20px;font-weight:500;line-height:1;}
+.stat-l{font-size:11px;color:var(--text3);margin-top:2px;}
+.stat-d{font-size:10px;margin-top:3px;}
+
+/* ─── Charts ─── */
+.charts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.chart-card{background:#fff;border-radius:8px;padding:13px;border:1px solid var(--border);}
+.chart-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:10px;}
+.donut-wrap{display:flex;align-items:center;gap:10px;}
+.legend{display:flex;flex-direction:column;gap:4px;flex:1;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.leg-val{margin-right:auto;font-weight:500;color:var(--text);}
+.bc-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.bc-label{font-size:11px;color:var(--text2);width:70px;text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bc-track{flex:1;height:5px;background:#EDF2F7;border-radius:3px;overflow:hidden;}
+.bc-fill{height:100%;border-radius:3px;transition:width .6s;}
+.bc-val{font-size:11px;font-weight:500;width:30px;text-align:left;}
+
+/* ─── Work Files Grid ─── */
+.wf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.wf-card{background:#fff;border-radius:8px;border:1px solid var(--border);padding:14px;cursor:pointer;transition:all .15s;border-right:3px solid transparent;}
+.wf-card:hover{border-color:#CBD5E0;border-right-color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.wf-ic{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.wf-name{font-size:13px;font-weight:500;color:var(--text);}
+.wf-meta{font-size:10px;color:var(--text3);margin-top:2px;}
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.prog-track{flex:1;height:5px;background:#EDF2F7;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;}
+.prog-pct{font-size:11px;font-weight:500;min-width:28px;}
+.wf-footer{display:flex;gap:6px;flex-wrap:wrap;}
+.wf-updated{font-size:10px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:3px;}
+.tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;}
+.t-done{background:#E8F5E9;color:#2E7D32;}
+.t-prog{background:#FFF8E1;color:#F57F17;}
+.t-late{background:#FFEBEE;color:#C62828;}
+.t-new{background:#E3F2FD;color:#1565C0;}
+
+/* ─── Entity Table ─── */
+.table-wrap{background:#fff;border-radius:8px;border:1px solid var(--border);overflow:hidden;}
+.etable{width:100%;border-collapse:collapse;}
+.etable th{font-size:11px;color:var(--text3);text-align:right;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--gray);font-weight:500;}
+.etable td{font-size:12px;color:var(--text);padding:9px 12px;border-bottom:1px solid #F0F4F8;vertical-align:middle;}
+.etable tr:last-child td{border-bottom:none;}
+.etable tr:hover td{background:#FAFBFC;cursor:pointer;}
+.entity-av{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+
+/* ─── View Toggle ─── */
+.view-toggle{display:flex;gap:3px;background:var(--gray);border-radius:6px;padding:3px;}
+.vt-btn{padding:4px 10px;font-size:11px;border-radius:4px;border:none;background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;font-family:inherit;}
+.vt-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+
+/* ─── Kanban ─── */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.kan-col{background:var(--gray);border-radius:8px;padding:10px;}
+.kan-title{font-size:11px;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.kan-card{background:#fff;border-radius:6px;padding:10px;margin-bottom:6px;border:1px solid var(--border);}
+.kan-card-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.kan-card-meta{font-size:10px;color:var(--text3);}
+
+/* ─── Requirements Table ─── */
+.rtable{width:100%;border-collapse:collapse;}
+.rtable th{font-size:11px;color:var(--text3);text-align:right;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--gray);font-weight:500;}
+.rtable td{font-size:12px;color:var(--text);padding:8px 12px;border-bottom:1px solid #F0F4F8;vertical-align:middle;}
+.rtable tr:last-child td{border-bottom:none;}
+.select-sm{font-size:11px;padding:4px 7px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text);cursor:pointer;outline:none;font-family:inherit;}
+.select-sm:focus{border-color:var(--g);}
+.notes-input{font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--text);width:130px;outline:none;font-family:inherit;}
+.notes-input:focus{border-color:var(--g);}
+
+/* ─── History ─── */
+.history-panel{background:#fff;border-radius:8px;border:1px solid var(--border);padding:14px;margin-top:10px;}
+.history-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F0F4F8;}
+.history-item:last-child{border-bottom:none;}
+.history-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.history-text{font-size:12px;color:var(--text2);flex:1;line-height:1.5;}
+.history-time{font-size:10px;color:var(--text3);white-space:nowrap;}
+
+/* ─── Compare ─── */
+.compare-table{width:100%;border-collapse:collapse;min-width:500px;}
+.compare-table th{font-size:11px;color:var(--text3);text-align:center;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--gray);}
+.compare-table th:first-child{text-align:right;padding-right:14px;}
+.compare-table td{text-align:center;padding:7px 8px;border-bottom:1px solid #F0F4F8;}
+.compare-table td:first-child{text-align:right;padding-right:14px;font-size:12px;}
+.compare-table tr:hover td{background:#FAFBFC;}
+
+/* ─── Modal ─── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:22px 24px;width:420px;animation:slideUp .2s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:18px;color:var(--text);}
+.modal-field{margin-bottom:14px;}
+.modal-field label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;}
+.modal-field input,.modal-field select,.modal-field textarea{width:100%;background:var(--gray);border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-size:13px;padding:8px 12px;border-radius:8px;outline:none;transition:border-color .15s;}
+.modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--g);background:#fff;}
+.modal-field textarea{resize:none;height:70px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.modal-field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ─── Settings ─── */
+.settings-section{background:#fff;border-radius:8px;border:1px solid var(--border);padding:16px;margin-bottom:14px;}
+.settings-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.members-list{display:flex;flex-direction:column;gap:8px;}
+.member-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--gray);border-radius:8px;}
+.member-av{width:32px;height:32px;border-radius:50%;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;}
+.member-info{flex:1;}
+.member-name{font-size:13px;font-weight:500;color:var(--text);}
+.member-email{font-size:11px;color:var(--text3);}
+.role-select{font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);cursor:pointer;outline:none;font-family:inherit;}
+
+/* ─── Section Header ─── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-size:13px;font-weight:500;color:var(--text);}
+.detail-card{background:#fff;border-radius:8px;border:1px solid var(--border);padding:14px;margin-bottom:12px;}
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--g);cursor:pointer;margin-bottom:12px;font-weight:500;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.4;}
+.loading{text-align:center;padding:40px;color:var(--text3);font-size:13px;}
+
+/* ─── Toast ─── */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);background:#1A202C;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;transition:transform .3s;z-index:200;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ═══ Auth ═══ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#006944" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div><div class="auth-logo-text">منصة المتطلبات</div><div class="auth-logo-sub">Requirements Management System</div></div>
+    </div>
+    <div class="auth-title">تسجيل الدخول</div>
+    <div class="auth-sub">أدخل بريدك الإلكتروني لاستلام رمز التحقق</div>
+
+    <div class="auth-step active" id="step-email">
+      <label class="field-label">البريد الإلكتروني</label>
+      <input class="field-input" id="email-input" type="email" placeholder="example@email.com" dir="ltr">
+      <button class="auth-btn" id="send-btn" onclick="sendOTP()">إرسال رمز التحقق</button>
+      <div class="auth-msg" id="email-msg"></div>
+    </div>
+
+    <div class="auth-step" id="step-otp">
+      <div class="otp-hint">أُرسل رمز إلى<br><strong id="otp-email-display" dir="ltr"></strong></div>
+      <label class="field-label">رمز التحقق</label>
+      <input class="field-input otp" id="otp-input" type="text" maxlength="6" placeholder="——————" dir="ltr" oninput="this.value=this.value.replace(/\D/g,'')">
+      <button class="auth-btn" id="verify-btn" onclick="verifyOTP()">تأكيد الدخول</button>
+      <div class="auth-msg" id="otp-msg"></div>
+      <div class="auth-back" onclick="backToEmail()">← تغيير الإيميل</div>
+      <div class="auth-msg" style="margin-top:6px">لم يصلك الرمز؟ <span class="countdown" id="resend-countdown"></span> <span id="resend-link" style="color:var(--g);cursor:pointer;display:none" onclick="sendOTP()">إعادة الإرسال</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ App ═══ -->
+<div class="app" id="app">
+  <aside class="sb" id="sb">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div class="sb-logo-text"><div class="sb-logo-title">منصة المتطلبات</div><div class="sb-logo-sub">Requirements Management</div></div>
+    </div>
+    <div class="sb-nav" id="sb-nav">
+      <div class="sb-section">الرئيسية</div>
+      <div class="sb-item active" id="nav-main" onclick="goTo('main',this)"><i class="ti ti-layout-dashboard"></i><span class="sb-label"> الداشبورد العام</span></div>
+      <div class="sb-section">ملفات العمل</div>
+      <div id="wf-nav-items"></div>
+      <div class="sb-section">الإدارة</div>
+      <div class="sb-item" id="nav-settings" onclick="goTo('settings',this)"><i class="ti ti-settings"></i><span class="sb-label"> الإعدادات</span></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" id="sb-av">؟</div>
+      <div class="sb-uinfo"><div class="sb-uname" id="sb-uname">...</div><div class="sb-urole" id="sb-urole">...</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="toggle-btn" onclick="toggleSb()"><i class="ti ti-layout-sidebar-right" style="font-size:15px;color:var(--text3)"></i></button>
+      <div class="breadcrumb" id="breadcrumb"><i class="ti ti-home" style="font-size:12px"></i>&nbsp;<strong>الداشبورد العام</strong></div>
+      <div class="tb-actions">
+        <button class="btn btn-o" id="btn-share" onclick="shareLink()"><i class="ti ti-share"></i> مشاركة</button>
+        <button class="btn btn-o" id="btn-export" onclick="exportData()"><i class="ti ti-download"></i> تصدير</button>
+        <button class="btn btn-p" id="top-btn" onclick="topAction()"><i class="ti ti-plus"></i><span id="top-btn-text"> ملف عمل جديد</span></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- داشبورد عام -->
+      <div id="page-main">
+        <div id="main-alerts"></div>
+        <div class="stats" id="main-stats">
+          <div class="stat"><div class="stat-ic" style="background:var(--gl)"><i class="ti ti-folder" style="color:var(--g);font-size:16px"></i></div><div><div class="stat-n" style="color:var(--g)" id="s-wf">—</div><div class="stat-l">ملفات عمل</div></div></div>
+          <div class="stat"><div class="stat-ic" style="background:#EDF2F7"><i class="ti ti-building" style="color:#4A5568;font-size:16px"></i></div><div><div class="stat-n" id="s-ent">—</div><div class="stat-l">جهة مشاركة</div></div></div>
+          <div class="stat"><div class="stat-ic" style="background:#E8F5E9"><i class="ti ti-chart-line" style="color:#2E7D32;font-size:16px"></i></div><div><div class="stat-n" style="color:#2E7D32" id="s-pct">—</div><div class="stat-l">متوسط الإنجاز</div></div></div>
+          <div class="stat"><div class="stat-ic" style="background:var(--redl)"><i class="ti ti-alert-circle" style="color:var(--red);font-size:16px"></i></div><div><div class="stat-n" style="color:var(--red)" id="s-miss">—</div><div class="stat-l">غير موجود</div></div></div>
+        </div>
+        <div class="charts" id="main-charts"></div>
+        <div class="section-header"><div class="section-title">ملفات العمل</div></div>
+        <div class="wf-grid" id="wf-grid"></div>
+      </div>
+
+      <!-- صفحة ملف عمل -->
+      <div id="page-wf" style="display:none">
+        <div id="wf-alerts"></div>
+        <div class="detail-card" id="wf-header-card"></div>
+        <div class="section-header" style="margin-top:12px">
+          <div class="section-title">الجهات المشاركة</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="entity-search" style="font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;outline:none;width:130px" placeholder="🔍 بحث..." oninput="filterEntities(this.value)">
+            <select id="entity-filter" style="font-size:11px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text2);outline:none;font-family:inherit" onchange="filterEntities(document.getElementById('entity-search').value)">
+              <option value="all">كل الحالات</option>
+              <option value="high">إنجاز عالي 75%+</option>
+              <option value="mid">إنجاز متوسط</option>
+              <option value="low">إنجاز منخفض</option>
+            </select>
+            <div class="view-toggle">
+              <button class="vt-btn active" onclick="setView('table',this)"><i class="ti ti-table"></i> جدول</button>
+              <button class="vt-btn" onclick="setView('kanban',this)"><i class="ti ti-layout-columns"></i> كانبان</button>
+            </div>
+            <button class="btn btn-o" style="font-size:11px" onclick="goTo('compare',null)"><i class="ti ti-columns"></i> مقارنة</button>
+          </div>
+        </div>
+        <div id="view-table"><div class="table-wrap"><table class="etable"><thead id="entity-thead"></thead><tbody id="entity-tbody"></tbody></table></div></div>
+        <div id="view-kanban" style="display:none"><div class="kanban" id="kanban-board"></div></div>
+      </div>
+
+      <!-- صفحة جهة - متطلبات -->
+      <div id="page-entity" style="display:none">
+        <div class="back-btn" onclick="goBack('wf')"><i class="ti ti-arrow-right"></i> رجوع لملف العمل</div>
+        <div class="detail-card" id="entity-header-card"></div>
+        <div class="table-wrap" style="margin-top:10px"><table class="rtable"><thead><tr><th>#</th><th style="width:30%">المتطلب</th><th>حالة المتطلب</th><th>نسبة الإنجاز</th><th>ملاحظات</th><th style="width:60px">السجل</th></tr></thead><tbody id="req-tbody"></tbody></table></div>
+        <div id="history-panel" style="display:none"></div>
+      </div>
+
+      <!-- لوحة المقارنة -->
+      <div id="page-compare" style="display:none">
+        <div class="back-btn" onclick="goBack('wf')"><i class="ti ti-arrow-right"></i> رجوع لملف العمل</div>
+        <div class="section-header">
+          <div class="section-title" id="compare-title">مقارنة الجهات</div>
+          <button class="btn btn-o" style="font-size:11px" onclick="exportCompare()"><i class="ti ti-file-spreadsheet"></i> تصدير Excel</button>
+        </div>
+        <div style="background:#fff;border-radius:8px;border:1px solid var(--border);overflow:auto"><table class="compare-table"><thead id="compare-thead"></thead><tbody id="compare-tbody"></tbody></table></div>
+      </div>
+
+      <!-- الإعدادات -->
+      <div id="page-settings" style="display:none">
+        <div class="settings-section">
+          <div class="settings-title">ملفات العمل</div>
+          <div id="settings-wf-list"></div>
+          <button class="btn btn-p" style="margin-top:10px" onclick="openModal('new-wf')"><i class="ti ti-plus"></i> ملف عمل جديد</button>
+        </div>
+        <div class="settings-section" id="settings-members-section">
+          <div class="settings-title">المستخدمون</div>
+          <div class="members-list" id="members-list"></div>
+          <button class="btn btn-p" style="margin-top:10px" onclick="openModal('invite')"><i class="ti ti-plus"></i> دعوة مستخدم</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal ملف عمل جديد -->
+<div class="modal-overlay" id="modal-new-wf">
+  <div class="modal">
+    <div class="modal-title">📁 ملف عمل جديد</div>
+    <div class="modal-field"><label>اسم ملف العمل *</label><input id="wf-name" type="text" placeholder="مثال: التميز المؤسسي"></div>
+    <div class="modal-field"><label>الوصف</label><textarea id="wf-desc" placeholder="وصف مختصر..."></textarea></div>
+    <div class="modal-field-row">
+      <div class="modal-field"><label>الأيقونة</label><select id="wf-icon"><option value="🏆">🏆 تميز</option><option value="📊">📊 قياس</option><option value="🎯">🎯 جودة</option><option value="📋">📋 متطلبات</option><option value="🔍">🔍 تدقيق</option><option value="⚙️">⚙️ تشغيل</option></select></div>
+      <div class="modal-field"><label>اللون</label><select id="wf-color"><option value="green">أخضر</option><option value="blue">أزرق</option><option value="amber">ذهبي</option><option value="purple">بنفسجي</option></select></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('new-wf')">إلغاء</button><button class="btn btn-p" onclick="createWorkFile()">إنشاء</button></div>
+  </div>
+</div>
+
+<!-- Modal إضافة جهة -->
+<div class="modal-overlay" id="modal-new-entity">
+  <div class="modal">
+    <div class="modal-title">🏛 إضافة جهة</div>
+    <div class="modal-field"><label>اسم الجهة *</label><input id="entity-name" type="text" placeholder="مثال: وزارة التعليم"></div>
+    <div class="modal-field"><label>اسم المسؤول</label><input id="entity-officer" type="text" placeholder="اسم ضابط الاتصال"></div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('new-entity')">إلغاء</button><button class="btn btn-p" onclick="createEntity()">إضافة</button></div>
+  </div>
+</div>
+
+<!-- Modal إضافة متطلب -->
+<div class="modal-overlay" id="modal-new-req">
+  <div class="modal">
+    <div class="modal-title">📋 إضافة متطلب</div>
+    <div class="modal-field"><label>عنوان المتطلب *</label><input id="req-title" type="text" placeholder="مثال: وجود استراتيجية مؤسسية موثقة"></div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('new-req')">إلغاء</button><button class="btn btn-p" onclick="createRequirement()">إضافة</button></div>
+  </div>
+</div>
+
+<!-- Modal دعوة مستخدم -->
+<div class="modal-overlay" id="modal-invite">
+  <div class="modal">
+    <div class="modal-title">👥 دعوة مستخدم</div>
+    <div class="modal-field"><label>البريد الإلكتروني</label><input id="invite-email" type="email" dir="ltr" placeholder="example@email.com"></div>
+    <div class="modal-field"><label>الاسم</label><input id="invite-name" type="text" placeholder="الاسم الكامل"></div>
+    <div class="modal-field"><label>الصلاحية</label><select id="invite-role"><option value="member">عضو — يشوف ملفات محددة</option><option value="admin">مدير — صلاحية كاملة</option></select></div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('invite')">إلغاء</button><button class="btn btn-p" onclick="inviteUser()">إرسال الدعوة</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// ⚠️ غيّر هذين السطرين بقيمك من Supabase
+const SUPABASE_URL = 'https://zxzvdpemdsnwpizhydia.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ud-dPrqyGR6Dtiu3Bn8xWQ_njPyKHFJ';
+// ════════════════════════════════════════════
+
+const H = () => ({'apikey':SUPABASE_KEY,'Authorization':`Bearer ${localStorage.getItem('rms_token')||SUPABASE_KEY}`,'Content-Type':'application/json'});
+
+// ─── API ──────────────────────────────────────
+const api = {
+  async sendOTP(email){
+    const r=await fetch(`${SUPABASE_URL}/auth/v1/otp`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+    return r.ok;
+  },
+  async verifyOTP(email,otp){
+    const r=await fetch(`${SUPABASE_URL}/auth/v1/verify`,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,token:otp,type:'email'})});
+    if(!r.ok)return null;return r.json();
+  },
+  async getUser(){
+    const t=localStorage.getItem('rms_token');if(!t)return null;
+    const r=await fetch(`${SUPABASE_URL}/auth/v1/user`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${t}`}});
+    if(!r.ok){localStorage.removeItem('rms_token');return null;}return r.json();
+  },
+  async q(table,params=''){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`,{headers:H()});return r.ok?r.json():[];},
+  async ins(table,data){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:{...H(),'Prefer':'return=representation'},body:JSON.stringify(data)});return r.ok?(await r.json())[0]:null;},
+  async upd(table,id,data){await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`,{method:'PATCH',headers:H(),body:JSON.stringify(data)});},
+  async del(table,id){await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:H()});},
+  async upsert(table,data,conflict){await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:{...H(),Prefer:`resolution=merge-duplicates,return=representation`},body:JSON.stringify(data)});},
+  async getProfiles(){const r=await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`,{headers:H()});return r.ok?r.json():[];},
+};
+
+// ─── State ────────────────────────────────────
+let currentUser=null,currentProfile=null,workFiles=[],entities=[],requirements=[],reqValues=[],profiles=[];
+let currentWF=null,currentEntity=null,currentPage='main';
+let sbOpen=true;
+
+const wfColors={green:{bg:'#E8F4F0',tc:'#006944'},blue:{bg:'#E3F2FD',tc:'#1565C0'},amber:{bg:'#FFF8E1',tc:'#F57F17'},purple:{bg:'#F3E5F5',tc:'#6A1B9A'}};
+const statusOpts=[{v:'existing',l:'موجود',c:'#2E7D32',bg:'#E8F5E9'},{v:'preparing',l:'تحت الإعداد',c:'#F57F17',bg:'#FFF8E1'},{v:'missing',l:'غير موجود',c:'#C62828',bg:'#FFEBEE'}];
+const completionOpts=[{v:'full',l:'كامل',c:'#2E7D32'},{v:'partial',l:'جزئي',c:'#1565C0'},{v:'none',l:'لم يتم',c:'#718096'}];
+const icons={existing:'✓',preparing:'⟳',missing:'✗'};
+const ibg={existing:'#E8F5E9',preparing:'#FFF8E1',missing:'#FFEBEE'};
+const itc={existing:'#2E7D32',preparing:'#F57F17',missing:'#C62828'};
+
+function uC(s){const c=[{bg:'rgba(0,105,68,.15)',tc:'#006944'},{bg:'rgba(21,101,192,.15)',tc:'#1565C0'},{bg:'rgba(245,127,23,.15)',tc:'#F57F17'},{bg:'rgba(106,27,154,.15)',tc:'#6A1B9A'},{bg:'rgba(198,40,40,.15)',tc:'#C62828'}];return c[(s||'').charCodeAt(0)%c.length];}
+function ini(n,e){if(n&&n!==e)return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();return(e||'?')[0].toUpperCase();}
+
+// ─── Auth ──────────────────────────────────────
+async function sendOTP(){
+  const email=document.getElementById('email-input').value.trim();
+  if(!email.includes('@')){setMsg('email-msg','أدخل إيميلاً صحيحاً','error');return;}
+  const btn=document.getElementById('send-btn');btn.disabled=true;btn.textContent='جاري الإرسال...';
+  const ok=await api.sendOTP(email);
+  btn.disabled=false;btn.textContent='إرسال رمز التحقق';
+  if(ok){document.getElementById('otp-email-display').textContent=email;document.getElementById('step-email').classList.remove('active');document.getElementById('step-otp').classList.add('active');document.getElementById('otp-input').focus();startCountdown();}
+  else setMsg('email-msg','تعذّر الإرسال، حاول مجدداً','error');
+}
+async function verifyOTP(){
+  const email=document.getElementById('email-input').value.trim();
+  const otp=document.getElementById('otp-input').value.trim();
+  if(otp.length<5){setMsg('otp-msg','أدخل الرمز كاملاً','error');return;}
+  const btn=document.getElementById('verify-btn');btn.disabled=true;btn.textContent='جاري التحقق...';
+  const data=await api.verifyOTP(email,otp);
+  btn.disabled=false;btn.textContent='تأكيد الدخول';
+  if(data&&data.access_token){localStorage.setItem('rms_token',data.access_token);currentUser=data.user;await loadApp();}
+  else setMsg('otp-msg','الرمز غير صحيح أو منتهي الصلاحية','error');
+}
+function backToEmail(){document.getElementById('step-otp').classList.remove('active');document.getElementById('step-email').classList.add('active');document.getElementById('otp-input').value='';setMsg('otp-msg','','');}
+let cdT;
+function startCountdown(){let s=60;const el=document.getElementById('resend-countdown');const lk=document.getElementById('resend-link');lk.style.display='none';clearInterval(cdT);cdT=setInterval(()=>{s--;el.textContent=s>0?`انتظر ${s}ث`:'';if(s<=0){clearInterval(cdT);lk.style.display='inline';}},1000);}
+function setMsg(id,msg,type){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='auth-msg '+(type||'');}}
+
+function logout(){
+  localStorage.removeItem('rms_token');currentUser=null;currentProfile=null;
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('step-otp').classList.remove('active');
+  document.getElementById('step-email').classList.add('active');
+  document.getElementById('email-input').value='';setMsg('email-msg','','');
+}
+
+// ─── Load App ──────────────────────────────────
+async function loadApp(){
+  try{
+    profiles=await api.getProfiles();
+    let prof=profiles.find(p=>p.id===currentUser.id);
+    if(!prof){
+      await fetch(`${SUPABASE_URL}/rest/v1/profiles`,{method:'POST',headers:{...H(),'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:currentUser.id,email:currentUser.email,full_name:currentUser.email.split('@')[0],role:'member'})});
+      profiles=await api.getProfiles();
+      prof=profiles.find(p=>p.id===currentUser.id)||{role:'member',email:currentUser.email,full_name:currentUser.email.split('@')[0]};
+    }
+    currentProfile=prof;
+    const name=currentProfile.full_name||currentProfile.email;
+    const c=uC(currentProfile.email);
+    document.getElementById('sb-uname').textContent=name;
+    document.getElementById('sb-urole').textContent=currentProfile.role==='admin'?'مدير المنصة':'عضو';
+    document.getElementById('sb-av').textContent=ini(currentProfile.full_name,currentProfile.email);
+    document.getElementById('sb-av').style.background=c.bg;
+    document.getElementById('sb-av').style.color=c.tc;
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('app').classList.add('show');
+    await loadData();
+    renderMain();
+    goTo('main',document.getElementById('nav-main'));
+  }catch(e){console.error('loadApp:',e);showToast('⚠️ خطأ في التحميل');}
+}
+
+async function loadData(){
+  workFiles=await api.q('work_files','order=created_at.asc');
+  entities=await api.q('entities','order=created_at.asc');
+  requirements=await api.q('requirements','order=order_num.asc');
+  reqValues=await api.q('requirement_values','select=*');
+  renderWFNav();
+}
+
+// ─── Sidebar Nav ───────────────────────────────
+function renderWFNav(){
+  document.getElementById('wf-nav-items').innerHTML=workFiles.map(wf=>`
+    <div class="sb-item" id="nav-wf-${wf.id}" onclick="openWF('${wf.id}',this)">
+      <i class="ti ti-folder"></i>
+      <span class="sb-label"> ${wf.name}</span>
+      <span class="sb-badge">${entities.filter(e=>e.work_file_id===wf.id).length}</span>
+    </div>`).join('');
+}
+
+// ─── Main Dashboard ────────────────────────────
+function renderMain(){
+  const totalEnt=entities.length;
+  const totalMissing=reqValues.filter(v=>v.status==='missing').length;
+  const allPcts=workFiles.map(wf=>calcWFPct(wf.id));
+  const avgPct=allPcts.length?Math.round(allPcts.reduce((a,b)=>a+b,0)/allPcts.length):0;
+  document.getElementById('s-wf').textContent=workFiles.length;
+  document.getElementById('s-ent').textContent=totalEnt;
+  document.getElementById('s-pct').textContent=avgPct+'%';
+  document.getElementById('s-miss').textContent=totalMissing;
+
+  // Charts
+  const statusCounts={existing:reqValues.filter(v=>v.status==='existing').length,preparing:reqValues.filter(v=>v.status==='preparing').length,missing:reqValues.filter(v=>v.status==='missing').length};
+  const totalV=Math.max(reqValues.length,1);
+  const completionCounts={full:reqValues.filter(v=>v.completion==='full').length,partial:reqValues.filter(v=>v.completion==='partial').length,none:reqValues.filter(v=>v.completion==='none').length};
+  document.getElementById('main-charts').innerHTML=`
+    <div class="chart-card">
+      <div class="chart-title">إنجاز ملفات العمل</div>
+      ${workFiles.length===0?'<div style="text-align:center;color:var(--text3);font-size:12px;padding:20px">لا توجد ملفات بعد</div>':workFiles.map(wf=>{const p=calcWFPct(wf.id);const c=p>=75?'#2E7D32':p>=40?'#F57F17':'#C62828';return`<div class="bc-row"><div class="bc-label">${wf.name}</div><div class="bc-track"><div class="bc-fill" style="width:${p}%;background:${c}"></div></div><div class="bc-val" style="color:${c}">${p}%</div></div>`;}).join('')}
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">توزيع حالات المتطلبات</div>
+      <div class="donut-wrap">
+        <svg width="64" height="64" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#EDF2F7" stroke-width="6"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#2E7D32" stroke-width="6" stroke-dasharray="${statusCounts.existing/totalV*100} ${100-statusCounts.existing/totalV*100}" stroke-dashoffset="25"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#F57F17" stroke-width="6" stroke-dasharray="${statusCounts.preparing/totalV*100} ${100-statusCounts.preparing/totalV*100}" stroke-dashoffset="${-(statusCounts.existing/totalV*100)-25+100}"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#C62828" stroke-width="6" stroke-dasharray="${statusCounts.missing/totalV*100} ${100-statusCounts.missing/totalV*100}" stroke-dashoffset="${-(statusCounts.existing/totalV*100+statusCounts.preparing/totalV*100)-25+100}"/>
+          <text x="21" y="24" text-anchor="middle" font-size="7" fill="#1A202C" font-weight="500">${avgPct}%</text>
+        </svg>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#2E7D32"></div>موجود<span class="leg-val">${statusCounts.existing}</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#F57F17"></div>إعداد<span class="leg-val">${statusCounts.preparing}</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#C62828"></div>غير موجود<span class="leg-val">${statusCounts.missing}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">نسبة الإنجاز الإجمالية</div>
+      <div class="donut-wrap">
+        <svg width="64" height="64" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#EDF2F7" stroke-width="6"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#2E7D32" stroke-width="6" stroke-dasharray="${completionCounts.full/totalV*100} ${100-completionCounts.full/totalV*100}" stroke-dashoffset="25"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#1565C0" stroke-width="6" stroke-dasharray="${completionCounts.partial/totalV*100} ${100-completionCounts.partial/totalV*100}" stroke-dashoffset="${-(completionCounts.full/totalV*100)-25+100}"/>
+          <text x="21" y="24" text-anchor="middle" font-size="7" fill="#1A202C" font-weight="500">${Math.round((completionCounts.full+completionCounts.partial*0.5)/totalV*100)}%</text>
+        </svg>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:#2E7D32"></div>كامل<span class="leg-val">${completionCounts.full}</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#1565C0"></div>جزئي<span class="leg-val">${completionCounts.partial}</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:#CBD5E0"></div>لم يتم<span class="leg-val">${completionCounts.none}</span></div>
+        </div>
+      </div>
+    </div>`;
+
+  // WF Grid
+  const grid=document.getElementById('wf-grid');
+  if(workFiles.length===0){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📁</div><p>لا توجد ملفات عمل بعد</p><button class="btn btn-p" style="margin-top:12px" onclick="openModal(\'new-wf\')"><i class="ti ti-plus"></i> أنشئ ملف عمل جديد</button></div>';return;}
+  grid.innerHTML=workFiles.map(wf=>{
+    const cl=wfColors[wf.color||'green'];
+    const wfEnts=entities.filter(e=>e.work_file_id===wf.id);
+    const wfReqs=requirements.filter(r=>r.work_file_id===wf.id);
+    const wfVals=reqValues.filter(v=>wfEnts.some(e=>e.id===v.entity_id));
+    const p=calcWFPct(wf.id);const pc=p>=75?'#2E7D32':p>=40?'#F57F17':'#C62828';
+    const done=wfVals.filter(v=>v.status==='existing').length;
+    const prog=wfVals.filter(v=>v.status==='preparing').length;
+    const miss=wfVals.filter(v=>v.status==='missing').length;
+    return`<div class="wf-card" onclick="openWF('${wf.id}',document.getElementById('nav-wf-${wf.id}'))">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px">
+        <div class="wf-ic" style="background:${cl.bg}">${wf.icon||'📁'}</div>
+        <div style="flex:1"><div class="wf-name">${wf.name}</div><div class="wf-meta">${wfEnts.length} جهة · ${wfReqs.length} متطلب</div></div>
+        <span class="tag ${p>=75?'t-done':p>=40?'t-prog':'t-new'}">${p>=75?'متقدم':p>=40?'جاري':'مبكر'}</span>
+      </div>
+      <div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:${p}%;background:${pc}"></div></div><div class="prog-pct" style="color:${pc}">${p}%</div></div>
+      <div class="wf-footer">
+        <span class="tag t-done">✓ ${done} موجود</span>
+        ${prog?`<span class="tag t-prog">⟳ ${prog} إعداد</span>`:''}
+        ${miss?`<span class="tag t-late">✗ ${miss} غير موجود</span>`:''}
+      </div>
+      <div class="wf-updated"><i class="ti ti-clock" style="font-size:10px"></i> ${wf.description||'لا يوجد وصف'}</div>
+    </div>`;
+  }).join('')+`<div class="wf-card" style="border:1.5px dashed #CBD5E0;display:flex;align-items:center;justify-content:center;min-height:100px" onclick="openModal('new-wf')"><div style="text-align:center;color:var(--text3)"><i class="ti ti-plus" style="font-size:22px;display:block;margin-bottom:4px"></i><div style="font-size:12px">إضافة ملف عمل</div></div></div>`;
+}
+
+// ─── Work File Page ─────────────────────────────
+function openWF(wfId, navBtn){
+  currentWF=workFiles.find(w=>w.id===wfId);
+  if(!currentWF)return;
+  goTo('wf',navBtn);
+}
+
+function renderWF(){
+  if(!currentWF)return;
+  const cl=wfColors[currentWF.color||'green'];
+  const wfEnts=entities.filter(e=>e.work_file_id===currentWF.id);
+  const wfReqs=requirements.filter(r=>r.work_file_id===currentWF.id);
+  const p=calcWFPct(currentWF.id);const pc=p>=75?'#2E7D32':p>=40?'#F57F17':'#C62828';
+
+  // Header
+  document.getElementById('wf-header-card').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div class="wf-ic" style="background:${cl.bg};width:42px;height:42px;font-size:18px">${currentWF.icon||'📁'}</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:500">${currentWF.name}</div><div style="font-size:11px;color:var(--text3)">${wfEnts.length} جهة · ${wfReqs.length} متطلب</div></div>
+      <span class="tag ${p>=75?'t-done':p>=40?'t-prog':'t-new'}">${p}%</span>
+      ${currentProfile?.role==='admin'?`<button class="btn btn-o" style="font-size:11px" onclick="openModal('new-req')"><i class="ti ti-plus"></i> متطلب</button>`:''}
+    </div>
+    <div class="charts" style="margin:0">
+      <div><div class="chart-title">إنجاز الجهات</div>
+        ${wfEnts.map(e=>{const ep=calcEntityPct(e.id,currentWF.id);const ec=ep>=75?'#2E7D32':ep>=40?'#F57F17':'#C62828';return`<div class="bc-row"><div class="bc-label">${e.name}</div><div class="bc-track"><div class="bc-fill" style="width:${ep}%;background:${ec}"></div></div><div class="bc-val" style="color:${ec}">${ep}%</div></div>`;}).join('')||'<div style="font-size:11px;color:var(--text3);text-align:center;padding:10px">لا توجد جهات</div>'}
+      </div>
+      <div><div class="chart-title">توزيع الحالات</div>
+        ${donutSVG(currentWF.id,'status')}
+      </div>
+      <div><div class="chart-title">نسبة الإنجاز</div>
+        ${donutSVG(currentWF.id,'completion')}
+      </div>
+    </div>`;
+
+  renderEntityTable(wfEnts,'');
+  renderKanban(wfEnts);
+}
+
+function donutSVG(wfId,type){
+  const wfEnts=entities.filter(e=>e.work_file_id===wfId);
+  const vals=reqValues.filter(v=>wfEnts.some(e=>e.id===v.entity_id));
+  const total=Math.max(vals.length,1);
+  let d1,d2,d3,c1,c2,c3,l1,l2,l3;
+  if(type==='status'){
+    d1=vals.filter(v=>v.status==='existing').length;d2=vals.filter(v=>v.status==='preparing').length;d3=vals.filter(v=>v.status==='missing').length;
+    c1='#2E7D32';c2='#F57F17';c3='#C62828';l1='موجود';l2='إعداد';l3='غير موجود';
+  }else{
+    d1=vals.filter(v=>v.completion==='full').length;d2=vals.filter(v=>v.completion==='partial').length;d3=vals.filter(v=>v.completion==='none').length;
+    c1='#2E7D32';c2='#1565C0';c3='#CBD5E0';l1='كامل';l2='جزئي';l3='لم يتم';
+  }
+  const p=Math.round(d1/total*100);
+  return`<div class="donut-wrap">
+    <svg width="60" height="60" viewBox="0 0 42 42">
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="#EDF2F7" stroke-width="6"/>
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="${c1}" stroke-width="6" stroke-dasharray="${d1/total*100} ${100-d1/total*100}" stroke-dashoffset="25"/>
+      <circle cx="21" cy="21" r="15.9" fill="none" stroke="${c2}" stroke-width="6" stroke-dasharray="${d2/total*100} ${100-d2/total*100}" stroke-dashoffset="${-(d1/total*100)-25+100}"/>
+      <text x="21" y="24" text-anchor="middle" font-size="7" fill="#1A202C" font-weight="500">${p}%</text>
+    </svg>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:${c1}"></div>${l1}<span class="leg-val">${d1}</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:${c2}"></div>${l2}<span class="leg-val">${d2}</span></div>
+      <div class="leg-item"><div class="leg-dot" style="background:${c3}"></div>${l3}<span class="leg-val">${d3}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderEntityTable(ents,filter){
+  const filt=document.getElementById('entity-filter')?.value||'all';
+  let filtered=ents;
+  if(filter)filtered=ents.filter(e=>e.name.includes(filter)||e.officer_name?.includes(filter));
+  if(filt==='high')filtered=filtered.filter(e=>calcEntityPct(e.id,currentWF?.id)>=75);
+  else if(filt==='mid')filtered=filtered.filter(e=>{const p=calcEntityPct(e.id,currentWF?.id);return p>=25&&p<75;});
+  else if(filt==='low')filtered=filtered.filter(e=>calcEntityPct(e.id,currentWF?.id)<25);
+
+  document.getElementById('entity-thead').innerHTML='<tr><th>الجهة</th><th>المسؤول</th><th>الإنجاز</th><th>الحالة</th><th>آخر تحديث</th><th></th></tr>';
+  document.getElementById('entity-tbody').innerHTML=filtered.map(e=>{
+    const ep=calcEntityPct(e.id,currentWF?.id);const ec=ep>=75?'#2E7D32':ep>=40?'#F57F17':'#C62828';
+    const c=uC(e.name);
+    const status=ep>=75?'<span class="tag t-done">متقدم</span>':ep>=40?'<span class="tag t-prog">جاري</span>':'<span class="tag t-new">مبكر</span>';
+    return`<tr onclick="openEntity('${e.id}')">
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="entity-av" style="background:${c.bg};color:${c.tc}">${ini(e.name,e.name)}</div>${e.name}</div></td>
+      <td style="color:var(--text3);font-size:11px">${e.officer_name||'—'}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="bc-track" style="width:70px"><div class="bc-fill" style="width:${ep}%;background:${ec}"></div></div><span style="font-size:11px;font-weight:500;color:${ec}">${ep}%</span></div></td>
+      <td>${status}</td>
+      <td style="color:var(--text3);font-size:11px">—</td>
+      <td><i class="ti ti-chevron-left" style="color:var(--text3)"></i></td>
+    </tr>`;
+  }).join('')||(filtered.length===0?`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">لا توجد جهات${currentProfile?.role==='admin'?` — <span style="color:var(--g);cursor:pointer" onclick="openModal('new-entity')">إضافة جهة</span>`:''}</td></tr>`:'');
+}
+
+function renderKanban(ents){
+  const high=ents.filter(e=>calcEntityPct(e.id,currentWF?.id)>=75);
+  const mid=ents.filter(e=>{const p=calcEntityPct(e.id,currentWF?.id);return p>=25&&p<75;});
+  const low=ents.filter(e=>calcEntityPct(e.id,currentWF?.id)<25);
+  document.getElementById('kanban-board').innerHTML=`
+    <div class="kan-col"><div class="kan-title"><div style="width:8px;height:8px;border-radius:50%;background:#2E7D32"></div>متقدم 75%+ (${high.length})</div>${high.map(e=>`<div class="kan-card" onclick="openEntity('${e.id}')"><div class="kan-card-title">${e.name}</div><div class="kan-card-meta">${calcEntityPct(e.id,currentWF?.id)}% · ${e.officer_name||'—'}</div></div>`).join('')||'<div style="text-align:center;padding:10px;font-size:11px;color:var(--text3)">لا يوجد</div>'}</div>
+    <div class="kan-col"><div class="kan-title"><div style="width:8px;height:8px;border-radius:50%;background:#F57F17"></div>جاري (${mid.length})</div>${mid.map(e=>`<div class="kan-card" onclick="openEntity('${e.id}')"><div class="kan-card-title">${e.name}</div><div class="kan-card-meta">${calcEntityPct(e.id,currentWF?.id)}% · ${e.officer_name||'—'}</div></div>`).join('')||'<div style="text-align:center;padding:10px;font-size:11px;color:var(--text3)">لا يوجد</div>'}</div>
+    <div class="kan-col"><div class="kan-title"><div style="width:8px;height:8px;border-radius:50%;background:#C62828"></div>مبكر (${low.length})</div>${low.map(e=>`<div class="kan-card" style="border-right:3px solid #C62828" onclick="openEntity('${e.id}')"><div class="kan-card-title">${e.name}</div><div class="kan-card-meta">${calcEntityPct(e.id,currentWF?.id)}% · ${e.officer_name||'—'}</div></div>`).join('')||'<div style="text-align:center;padding:10px;font-size:11px;color:var(--text3)">لا يوجد</div>'}</div>`;
+}
+
+function filterEntities(q){
+  if(!currentWF)return;
+  renderEntityTable(entities.filter(e=>e.work_file_id===currentWF.id),q);
+}
+
+function setView(v,btn){
+  document.querySelectorAll('.vt-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.getElementById('view-table').style.display=v==='table'?'block':'none';
+  document.getElementById('view-kanban').style.display=v==='kanban'?'block':'none';
+}
+
+// ─── Entity / Requirements ──────────────────────
+function openEntity(entityId){
+  currentEntity=entities.find(e=>e.id===entityId);
+  if(!currentEntity)return;
+  goTo('entity',null);
+}
+
+function renderEntity(){
+  if(!currentEntity||!currentWF)return;
+  const c=uC(currentEntity.name);
+  const ep=calcEntityPct(currentEntity.id,currentWF.id);
+  const ec=ep>=75?'#2E7D32':ep>=40?'#F57F17':'#C62828';
+  const wfReqs=requirements.filter(r=>r.work_file_id===currentWF.id);
+  const existing=reqValues.filter(v=>v.entity_id===currentEntity.id&&v.status==='existing').length;
+  const preparing=reqValues.filter(v=>v.entity_id===currentEntity.id&&v.status==='preparing').length;
+  const missing=reqValues.filter(v=>v.entity_id===currentEntity.id&&v.status==='missing').length;
+
+  document.getElementById('entity-header-card').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <div class="entity-av" style="width:40px;height:40px;background:${c.bg};color:${c.tc};border-radius:8px;font-size:14px">${ini(currentEntity.name,currentEntity.name)}</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:500">${currentEntity.name}</div><div style="font-size:11px;color:var(--text3)">ملف: ${currentWF.name} · مسؤول: ${currentEntity.officer_name||'—'}</div></div>
+      <span style="font-size:12px;font-weight:500;color:${ec}">${ep}% مكتمل</span>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="font-size:11px;color:#2E7D32;display:flex;align-items:center;gap:4px"><i class="ti ti-check"></i> ${existing} موجود</div>
+      <div style="font-size:11px;color:#F57F17;display:flex;align-items:center;gap:4px"><i class="ti ti-clock"></i> ${preparing} تحت الإعداد</div>
+      <div style="font-size:11px;color:#C62828;display:flex;align-items:center;gap:4px"><i class="ti ti-x"></i> ${missing} غير موجود</div>
+      <div style="font-size:11px;color:var(--text3);margin-right:auto">${wfReqs.length} متطلب إجمالي</div>
+    </div>`;
+
+  const canEdit=currentProfile?.role==='admin'||(currentEntity.officer_id===currentUser?.id);
+  document.getElementById('req-tbody').innerHTML=wfReqs.map((req,i)=>{
+    const val=reqValues.find(v=>v.entity_id===currentEntity.id&&v.requirement_id===req.id)||{status:'missing',completion:'none',notes:''};
+    const so=statusOpts.find(x=>x.v===val.status)||statusOpts[2];
+    const co=completionOpts.find(x=>x.v===val.completion)||completionOpts[2];
+    return`<tr>
+      <td style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td style="font-size:12px">${req.title}</td>
+      <td>${canEdit?`<select class="select-sm" style="color:${so.c};background:${so.bg}" onchange="updateReqValue('${req.id}','status',this.value)">${statusOpts.map(o=>`<option value="${o.v}"${o.v===val.status?' selected':''}>${o.l}</option>`).join('')}</select>`:`<span class="tag" style="background:${so.bg};color:${so.c}">${so.l}</span>`}</td>
+      <td>${canEdit?`<select class="select-sm" style="color:${co.c}" onchange="updateReqValue('${req.id}','completion',this.value)">${completionOpts.map(o=>`<option value="${o.v}"${o.v===val.completion?' selected':''}>${o.l}</option>`).join('')}</select>`:`<span class="tag" style="color:${co.c}">${co.l}</span>`}</td>
+      <td>${canEdit?`<input class="notes-input" placeholder="ملاحظة..." value="${val.notes||''}" onchange="updateReqValue('${req.id}','notes',this.value)">`:`<span style="font-size:11px;color:var(--text3)">${val.notes||'—'}</span>`}</td>
+      <td><span style="font-size:10px;color:var(--blue);cursor:pointer" onclick="showHistory('${req.id}','${req.title}')">📋</span></td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">لا توجد متطلبات في هذا الملف${currentProfile?.role==='admin'?` — <span style="color:var(--g);cursor:pointer" onclick="closeModal('');openModal('new-req')">إضافة متطلب</span>`:''}</td></tr>`;
+}
+
+async function updateReqValue(reqId,field,value){
+  const existing=reqValues.find(v=>v.entity_id===currentEntity.id&&v.requirement_id===reqId);
+  const data={entity_id:currentEntity.id,requirement_id:reqId,[field]:value,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+  if(existing){
+    await api.upd('requirement_values',existing.id,{[field]:value,updated_by:currentUser.id,updated_at:new Date().toISOString()});
+    const idx=reqValues.findIndex(v=>v.id===existing.id);
+    if(idx>=0)reqValues[idx]={...reqValues[idx],[field]:value};
+  }else{
+    const saved=await api.ins('requirement_values',data);
+    if(saved)reqValues.push(saved);
+  }
+  // Log
+  await api.ins('audit_log',{requirement_value_id:existing?.id,field_changed:field,new_value:value,changed_by:currentUser.id,changed_at:new Date().toISOString()});
+  showToast('✓ تم الحفظ');
+}
+
+async function showHistory(reqId,reqTitle){
+  const val=reqValues.find(v=>v.entity_id===currentEntity.id&&v.requirement_id===reqId);
+  let logs=[];
+  if(val){logs=await api.q('audit_log',`requirement_value_id=eq.${val.id}&order=changed_at.desc&limit=10`);}
+  const panel=document.getElementById('history-panel');
+  panel.style.display='block';
+  panel.innerHTML=`<div class="history-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:12px;font-weight:500;color:var(--text)">سجل التعديلات — ${reqTitle}</div>
+      <span style="font-size:11px;color:var(--g);cursor:pointer" onclick="document.getElementById('history-panel').style.display='none'">إغلاق ✕</span>
+    </div>
+    ${logs.length===0?'<div style="text-align:center;padding:20px;font-size:12px;color:var(--text3)">لا توجد تعديلات سابقة</div>':logs.map(l=>`
+    <div class="history-item">
+      <div class="history-dot" style="background:var(--g)"></div>
+      <div class="history-text">تم تغيير <strong>${l.field_changed==='status'?'الحالة':l.field_changed==='completion'?'نسبة الإنجاز':'الملاحظات'}</strong> إلى <strong>${l.new_value}</strong></div>
+      <div class="history-time">${new Date(l.changed_at).toLocaleDateString('ar-SA')}</div>
+    </div>`).join('')}
+  </div>`;
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+// ─── Compare ────────────────────────────────────
+function renderCompare(){
+  if(!currentWF)return;
+  const wfEnts=entities.filter(e=>e.work_file_id===currentWF.id);
+  const wfReqs=requirements.filter(r=>r.work_file_id===currentWF.id);
+  document.getElementById('compare-title').textContent=`مقارنة الجهات — ${currentWF.name}`;
+  document.getElementById('compare-thead').innerHTML=`<tr><th style="text-align:right;padding-right:14px;position:sticky;right:0;background:var(--gray)">المتطلب</th>${wfEnts.map(e=>`<th style="color:${uC(e.name).tc}">${e.name}</th>`).join('')}</tr>`;
+  document.getElementById('compare-tbody').innerHTML=wfReqs.map(req=>`<tr>
+    <td style="position:sticky;right:0;background:#fff;font-size:12px">${req.title}</td>
+    ${wfEnts.map(e=>{const val=reqValues.find(v=>v.entity_id===e.id&&v.requirement_id===req.id);const s=val?.status||'missing';return`<td><span style="display:inline-block;width:26px;height:26px;border-radius:6px;background:${ibg[s]};color:${itc[s]};font-size:12px;line-height:26px;text-align:center;font-weight:500">${icons[s]}</span></td>`;}).join('')}
+  </tr>`).join('')||`<tr><td colspan="${wfEnts.length+1}" style="text-align:center;padding:20px;color:var(--text3);font-size:12px">لا توجد متطلبات</td></tr>`;
+}
+
+function exportCompare(){
+  if(!currentWF)return;
+  const wfEnts=entities.filter(e=>e.work_file_id===currentWF.id);
+  const wfReqs=requirements.filter(r=>r.work_file_id===currentWF.id);
+  const rows=[['المتطلب',...wfEnts.map(e=>e.name)]];
+  wfReqs.forEach(req=>{const row=[req.title];wfEnts.forEach(e=>{const val=reqValues.find(v=>v.entity_id===e.id&&v.requirement_id===req.id);row.push(statusOpts.find(s=>s.v===(val?.status||'missing'))?.l||'');});rows.push(row);});
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`مقارنة-${currentWF.name}.csv`;a.click();
+  showToast('📊 تم التصدير');
+}
+
+// ─── Settings ───────────────────────────────────
+function renderSettings(){
+  document.getElementById('settings-wf-list').innerHTML=workFiles.map(wf=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--gray);border-radius:6px;margin-bottom:6px">
+      <div>${wf.icon||'📁'}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${wf.name}</div><div style="font-size:11px;color:var(--text3)">${entities.filter(e=>e.work_file_id===wf.id).length} جهة · ${requirements.filter(r=>r.work_file_id===wf.id).length} متطلب</div></div>
+      <button class="btn btn-danger" style="font-size:11px" onclick="deleteWF('${wf.id}')"><i class="ti ti-trash"></i></button>
+    </div>`).join('')||'<div style="font-size:12px;color:var(--text3);padding:10px">لا توجد ملفات عمل</div>';
+
+  document.getElementById('members-list').innerHTML=profiles.map(p=>{
+    const c=uC(p.email);const isMe=p.id===currentUser?.id;
+    return`<div class="member-row">
+      <div class="member-av" style="background:${c.bg};color:${c.tc}">${ini(p.full_name,p.email)}</div>
+      <div class="member-info"><div class="member-name">${p.full_name||p.email}${isMe?' (أنت)':''}</div><div class="member-email" dir="ltr">${p.email}</div></div>
+      <select class="role-select" onchange="changeRole('${p.id}',this.value)"${isMe?' disabled':''}>
+        <option value="admin"${p.role==='admin'?' selected':''}>مدير</option>
+        <option value="member"${p.role==='member'?' selected':''}>عضو</option>
+      </select>
+    </div>`;
+  }).join('');
+}
+
+async function changeRole(id,role){await api.upd('profiles',id,{role});profiles=profiles.map(p=>p.id===id?{...p,role}:p);renderSettings();showToast('✓ تم تحديث الصلاحية');}
+
+// ─── CRUD ───────────────────────────────────────
+async function createWorkFile(){
+  const name=document.getElementById('wf-name').value.trim();if(!name)return;
+  const wf=await api.ins('work_files',{name,description:document.getElementById('wf-desc').value.trim(),icon:document.getElementById('wf-icon').value,color:document.getElementById('wf-color').value,created_by:currentUser.id});
+  if(wf){workFiles.push(wf);renderWFNav();renderMain();}
+  closeModal('new-wf');document.getElementById('wf-name').value='';document.getElementById('wf-desc').value='';
+  showToast('✓ تم إنشاء ملف العمل');
+}
+
+async function createEntity(){
+  const name=document.getElementById('entity-name').value.trim();if(!name||!currentWF)return;
+  const e=await api.ins('entities',{work_file_id:currentWF.id,name,officer_name:document.getElementById('entity-officer').value.trim()});
+  if(e){entities.push(e);renderWF();}
+  closeModal('new-entity');document.getElementById('entity-name').value='';document.getElementById('entity-officer').value='';
+  showToast('✓ تمت إضافة الجهة');
+}
+
+async function createRequirement(){
+  const title=document.getElementById('req-title').value.trim();if(!title||!currentWF)return;
+  const r=await api.ins('requirements',{work_file_id:currentWF.id,title,order_num:requirements.filter(r=>r.work_file_id===currentWF.id).length});
+  if(r){requirements.push(r);}
+  closeModal('new-req');document.getElementById('req-title').value='';
+  if(currentPage==='entity')renderEntity();else renderWF();
+  showToast('✓ تمت إضافة المتطلب');
+}
+
+async function deleteWF(id){
+  if(!confirm('حذف ملف العمل وكل بياناته؟'))return;
+  await api.del('work_files',id);workFiles=workFiles.filter(w=>w.id!==id);entities=entities.filter(e=>e.work_file_id!==id);requirements=requirements.filter(r=>r.work_file_id!==id);
+  renderWFNav();renderMain();renderSettings();showToast('🗑 تم الحذف');
+}
+
+async function inviteUser(){
+  const email=document.getElementById('invite-email').value.trim();if(!email)return;
+  const ok=await api.sendOTP(email);
+  showToast(ok?`✓ تم إرسال دعوة إلى ${email}`:'⚠️ تعذّر الإرسال');
+  if(ok)closeModal('invite');
+}
+
+// ─── Calculations ────────────────────────────────
+function calcWFPct(wfId){
+  const wfEnts=entities.filter(e=>e.work_file_id===wfId);
+  const wfReqs=requirements.filter(r=>r.work_file_id===wfId);
+  if(!wfEnts.length||!wfReqs.length)return 0;
+  const total=wfEnts.length*wfReqs.length;
+  const existing=reqValues.filter(v=>wfEnts.some(e=>e.id===v.entity_id)&&wfReqs.some(r=>r.id===v.requirement_id)&&v.status==='existing').length;
+  return Math.round(existing/total*100);
+}
+
+function calcEntityPct(entityId,wfId){
+  const wfReqs=requirements.filter(r=>r.work_file_id===wfId);
+  if(!wfReqs.length)return 0;
+  const existing=reqValues.filter(v=>v.entity_id===entityId&&wfReqs.some(r=>r.id===v.requirement_id)&&v.status==='existing').length;
+  return Math.round(existing/wfReqs.length*100);
+}
+
+// ─── Navigation ──────────────────────────────────
+const allPages=['main','wf','entity','compare','settings'];
+function goTo(page,navBtn){
+  currentPage=page;
+  allPages.forEach(p=>{const el=document.getElementById('page-'+p);if(el)el.style.display='none';});
+  document.getElementById('page-'+page).style.display='block';
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  if(navBtn)navBtn.classList.add('active');
+  updateTopbar(page);
+  if(page==='wf')renderWF();
+  if(page==='entity')renderEntity();
+  if(page==='compare')renderCompare();
+  if(page==='settings')renderSettings();
+}
+
+function goBack(page){
+  if(page==='wf')goTo('wf',currentWF?document.getElementById(`nav-wf-${currentWF.id}`):null);
+  else goTo(page,null);
+  document.getElementById('history-panel').style.display='none';
+}
+
+function updateTopbar(page){
+  const crumbs={main:'<i class="ti ti-home" style="font-size:12px"></i>&nbsp;<strong>الداشبورد العام</strong>',wf:currentWF?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;ملفات العمل&nbsp;›&nbsp;<strong>${currentWF.name}</strong>`:'',entity:currentEntity?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;${currentWF?.name}&nbsp;›&nbsp;<strong>${currentEntity.name}</strong>`:'',compare:currentWF?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;${currentWF.name}&nbsp;›&nbsp;<strong>مقارنة الجهات</strong>`:'',settings:'<i class="ti ti-home" style="font-size:12px"></i>&nbsp;<strong>الإعدادات</strong>'};
+  const btnTxt={main:'ملف عمل جديد',wf:'إضافة جهة',entity:'إضافة متطلب',compare:'تصدير Excel',settings:'حفظ الإعدادات'};
+  document.getElementById('breadcrumb').innerHTML=crumbs[page]||'';
+  document.getElementById('top-btn-text').textContent=' '+(btnTxt[page]||'');
+  document.getElementById('btn-share').style.display=['main','wf','compare'].includes(page)?'':'none';
+  document.getElementById('btn-export').style.display=['main','wf','compare'].includes(page)?'':'none';
+}
+
+function topAction(){
+  const actions={main:()=>openModal('new-wf'),wf:()=>openModal('new-entity'),entity:()=>openModal('new-req'),compare:()=>exportCompare(),settings:()=>{}};
+  (actions[currentPage]||function(){})();
+}
+
+// ─── Sidebar Toggle ──────────────────────────────
+function toggleSb(){sbOpen=!sbOpen;document.getElementById('sb').classList.toggle('collapsed',!sbOpen);}
+
+// ─── Modals ──────────────────────────────────────
+function openModal(id){document.getElementById('modal-'+id).classList.add('open');}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));});
+
+// ─── Share ────────────────────────────────────────
+function shareLink(){navigator.clipboard?.writeText(location.href);showToast('🔗 تم نسخ الرابط');}
+function exportData(){showToast('📊 جاري التصدير...');}
+
+// ─── Toast ────────────────────────────────────────
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ─── OTP Keyboard ────────────────────────────────
+document.getElementById('otp-input').addEventListener('keydown',e=>{if(e.key==='Enter')verifyOTP();});
+document.getElementById('email-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendOTP();});
+
+// ─── Init ─────────────────────────────────────────
+async function init(){
+  const user=await api.getUser();
+  if(user){currentUser=user;await loadApp();}
+}
+init();
+</script>
+</body>
+</html>
