@@ -358,7 +358,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(
         <div class="settings-section" id="settings-members-section">
           <div class="settings-title">المستخدمون</div>
           <div class="members-list" id="members-list"></div>
-          <button class="btn btn-p" style="margin-top:10px" onclick="openModal('invite')"><i class="ti ti-plus"></i> دعوة مستخدم</button>
+          <button class="btn btn-p" style="margin-top:10px" onclick="openInviteModal()"><i class="ti ti-plus"></i> دعوة مستخدم</button>
         </div>
       </div>
 
@@ -385,7 +385,11 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(
   <div class="modal">
     <div class="modal-title">🏛 إضافة جهة</div>
     <div class="modal-field"><label>اسم الجهة *</label><input id="entity-name" type="text" placeholder="مثال: وزارة التعليم"></div>
-    <div class="modal-field"><label>اسم المسؤول</label><input id="entity-officer" type="text" placeholder="اسم ضابط الاتصال"></div>
+    <div class="modal-field"><label>اسم ضابط الاتصال</label><input id="entity-officer" type="text" placeholder="الاسم الكامل"></div>
+    <div class="modal-field-row">
+      <div class="modal-field"><label>الجوال</label><input id="entity-phone" type="tel" placeholder="05xxxxxxxx" dir="ltr"></div>
+      <div class="modal-field"><label>الإيميل</label><input id="entity-email" type="email" placeholder="example@email.com" dir="ltr"></div>
+    </div>
     <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('new-entity')">إلغاء</button><button class="btn btn-p" onclick="createEntity()">إضافة</button></div>
   </div>
 </div>
@@ -399,13 +403,70 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;background:var(
   </div>
 </div>
 
+<!-- Modal تعديل ملف عمل -->
+<div class="modal-overlay" id="modal-edit-wf">
+  <div class="modal">
+    <div class="modal-title">✏️ تعديل ملف العمل</div>
+    <input type="hidden" id="edit-wf-id">
+    <div class="modal-field"><label>اسم ملف العمل *</label><input id="edit-wf-name" type="text"></div>
+    <div class="modal-field"><label>الوصف</label><textarea id="edit-wf-desc"></textarea></div>
+    <div class="modal-field-row">
+      <div class="modal-field"><label>الأيقونة</label><select id="edit-wf-icon"><option value="🏆">🏆 تميز</option><option value="📊">📊 قياس</option><option value="🎯">🎯 جودة</option><option value="📋">📋 متطلبات</option><option value="🔍">🔍 تدقيق</option><option value="⚙️">⚙️ تشغيل</option></select></div>
+      <div class="modal-field"><label>اللون</label><select id="edit-wf-color"><option value="green">أخضر</option><option value="blue">أزرق</option><option value="amber">ذهبي</option><option value="purple">بنفسجي</option></select></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('edit-wf')">إلغاء</button><button class="btn btn-p" onclick="saveEditWF()">حفظ</button></div>
+  </div>
+</div>
+
+<!-- Modal تعديل جهة -->
+<div class="modal-overlay" id="modal-edit-entity">
+  <div class="modal">
+    <div class="modal-title">✏️ تعديل الجهة</div>
+    <input type="hidden" id="edit-entity-id">
+    <div class="modal-field"><label>اسم الجهة *</label><input id="edit-entity-name" type="text"></div>
+    <div class="modal-field"><label>اسم ضابط الاتصال</label><input id="edit-entity-officer" type="text"></div>
+    <div class="modal-field-row">
+      <div class="modal-field"><label>الجوال</label><input id="edit-entity-phone" type="tel" dir="ltr"></div>
+      <div class="modal-field"><label>الإيميل</label><input id="edit-entity-email" type="email" dir="ltr"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('edit-entity')">إلغاء</button><button class="btn btn-p" onclick="saveEditEntity()">حفظ</button></div>
+  </div>
+</div>
+
+<!-- Modal تعديل متطلب -->
+<div class="modal-overlay" id="modal-edit-req">
+  <div class="modal">
+    <div class="modal-title">✏️ تعديل المتطلب</div>
+    <input type="hidden" id="edit-req-id">
+    <div class="modal-field"><label>عنوان المتطلب *</label><input id="edit-req-title" type="text"></div>
+    <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('edit-req')">إلغاء</button><button class="btn btn-p" onclick="saveEditReq()">حفظ</button></div>
+  </div>
+</div>
+
 <!-- Modal دعوة مستخدم -->
 <div class="modal-overlay" id="modal-invite">
   <div class="modal">
     <div class="modal-title">👥 دعوة مستخدم</div>
-    <div class="modal-field"><label>البريد الإلكتروني</label><input id="invite-email" type="email" dir="ltr" placeholder="example@email.com"></div>
+    <div class="modal-field"><label>البريد الإلكتروني *</label><input id="invite-email" type="email" dir="ltr" placeholder="example@email.com"></div>
     <div class="modal-field"><label>الاسم</label><input id="invite-name" type="text" placeholder="الاسم الكامل"></div>
-    <div class="modal-field"><label>الصلاحية</label><select id="invite-role"><option value="member">عضو — يشوف ملفات محددة</option><option value="admin">مدير — صلاحية كاملة</option></select></div>
+    <div class="modal-field"><label>الصلاحية</label>
+      <select id="invite-role" onchange="toggleInviteAssignment(this.value)">
+        <option value="member">عضو — مرتبط بملف عمل وجهة محددة</option>
+        <option value="admin">مدير — صلاحية كاملة</option>
+      </select>
+    </div>
+    <div id="invite-assignment">
+      <div class="modal-field"><label>ملف العمل</label>
+        <select id="invite-wf" onchange="loadInviteEntities(this.value)">
+          <option value="">اختر ملف العمل...</option>
+        </select>
+      </div>
+      <div class="modal-field"><label>الجهة</label>
+        <select id="invite-entity">
+          <option value="">اختر الجهة...</option>
+        </select>
+      </div>
+    </div>
     <div class="modal-actions"><button class="btn btn-o" onclick="closeModal('invite')">إلغاء</button><button class="btn btn-p" onclick="inviteUser()">إرسال الدعوة</button></div>
   </div>
 </div>
@@ -640,8 +701,10 @@ function renderWF(){
       <div class="wf-ic" style="background:${cl.bg};width:42px;height:42px;font-size:18px">${currentWF.icon||'📁'}</div>
       <div style="flex:1"><div style="font-size:15px;font-weight:500">${currentWF.name}</div><div style="font-size:11px;color:var(--text3)">${wfEnts.length} جهة · ${wfReqs.length} متطلب</div></div>
       <span class="tag ${p>=75?'t-done':p>=40?'t-prog':'t-new'}">${p}%</span>
-      ${currentProfile?.role==='admin'?`<button class="btn btn-o" style="font-size:11px" onclick="openModal('new-req')"><i class="ti ti-plus"></i> متطلب</button>`:''}
-    </div>
+      ${currentProfile?.role==='admin'?`
+        <button class="btn btn-o" style="font-size:11px" onclick="openModal('new-req')"><i class="ti ti-list-check"></i> إضافة متطلب</button>
+        <button class="btn btn-o" style="font-size:11px" onclick="openModal('new-entity')"><i class="ti ti-building"></i> إضافة جهة</button>
+      `:''}</div>
     <div class="charts" style="margin:0">
       <div><div class="chart-title">إنجاز الجهات</div>
         ${wfEnts.map(e=>{const ep=calcEntityPct(e.id,currentWF.id);const ec=ep>=75?'#2E7D32':ep>=40?'#F57F17':'#C62828';return`<div class="bc-row"><div class="bc-label">${e.name}</div><div class="bc-track"><div class="bc-fill" style="width:${ep}%;background:${ec}"></div></div><div class="bc-val" style="color:${ec}">${ep}%</div></div>`;}).join('')||'<div style="font-size:11px;color:var(--text3);text-align:center;padding:10px">لا توجد جهات</div>'}
@@ -698,14 +761,22 @@ function renderEntityTable(ents,filter){
   document.getElementById('entity-tbody').innerHTML=filtered.map(e=>{
     const ep=calcEntityPct(e.id,currentWF?.id);const ec=ep>=75?'#2E7D32':ep>=40?'#F57F17':'#C62828';
     const c=uC(e.name);
+    const isAdmin=currentProfile?.role==='admin';
     const status=ep>=75?'<span class="tag t-done">متقدم</span>':ep>=40?'<span class="tag t-prog">جاري</span>':'<span class="tag t-new">مبكر</span>';
-    return`<tr onclick="openEntity('${e.id}')">
-      <td><div style="display:flex;align-items:center;gap:8px"><div class="entity-av" style="background:${c.bg};color:${c.tc}">${ini(e.name,e.name)}</div>${e.name}</div></td>
-      <td style="color:var(--text3);font-size:11px">${e.officer_name||'—'}</td>
-      <td><div style="display:flex;align-items:center;gap:6px"><div class="bc-track" style="width:70px"><div class="bc-fill" style="width:${ep}%;background:${ec}"></div></div><span style="font-size:11px;font-weight:500;color:${ec}">${ep}%</span></div></td>
+    return`<tr>
+      <td onclick="openEntity('${e.id}')" style="cursor:pointer"><div style="display:flex;align-items:center;gap:8px"><div class="entity-av" style="background:${c.bg};color:${c.tc}">${ini(e.name,e.name)}</div>${e.name}</div></td>
+      <td style="color:var(--text3);font-size:11px">
+        <div>${e.officer_name||'—'}</div>
+        ${e.officer_phone?`<div style="color:var(--blue);font-size:10px" dir="ltr">${e.officer_phone}</div>`:''}
+        ${e.officer_email?`<div style="color:var(--g);font-size:10px" dir="ltr">${e.officer_email}</div>`:''}
+      </td>
+      <td onclick="openEntity('${e.id}')" style="cursor:pointer"><div style="display:flex;align-items:center;gap:6px"><div class="bc-track" style="width:70px"><div class="bc-fill" style="width:${ep}%;background:${ec}"></div></div><span style="font-size:11px;font-weight:500;color:${ec}">${ep}%</span></div></td>
       <td>${status}</td>
       <td style="color:var(--text3);font-size:11px">—</td>
-      <td><i class="ti ti-chevron-left" style="color:var(--text3)"></i></td>
+      <td style="display:flex;gap:4px">
+        ${isAdmin?`<button class="btn btn-o" style="font-size:11px;padding:3px 8px" onclick="openEditEntity('${e.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger" style="font-size:11px;padding:3px 8px" onclick="deleteEntity('${e.id}')"><i class="ti ti-trash"></i></button>`:'<i class="ti ti-chevron-left" style="color:var(--text3)"></i>'}
+      </td>
     </tr>`;
   }).join('')||(filtered.length===0?`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">لا توجد جهات${currentProfile?.role==='admin'?` — <span style="color:var(--g);cursor:pointer" onclick="openModal('new-entity')">إضافة جهة</span>`:''}</td></tr>`:'');
 }
@@ -762,19 +833,24 @@ function renderEntity(){
     </div>`;
 
   const canEdit=currentProfile?.role==='admin'||(currentEntity.officer_id===currentUser?.id);
+  const isAdmin=currentProfile?.role==='admin';
   document.getElementById('req-tbody').innerHTML=wfReqs.map((req,i)=>{
     const val=reqValues.find(v=>v.entity_id===currentEntity.id&&v.requirement_id===req.id)||{status:'missing',completion:'none',notes:''};
     const so=statusOpts.find(x=>x.v===val.status)||statusOpts[2];
     const co=completionOpts.find(x=>x.v===val.completion)||completionOpts[2];
     return`<tr>
       <td style="color:var(--text3);font-size:11px">${i+1}</td>
-      <td style="font-size:12px">${req.title}</td>
+      <td style="font-size:12px">
+        ${req.title}
+        ${isAdmin?`<span style="font-size:10px;color:var(--text3);cursor:pointer;margin-right:6px" onclick="openEditReq('${req.id}')">✏️</span>
+        <span style="font-size:10px;color:var(--red);cursor:pointer" onclick="deleteReq('${req.id}')">🗑</span>`:''}
+      </td>
       <td>${canEdit?`<select class="select-sm" style="color:${so.c};background:${so.bg}" onchange="updateReqValue('${req.id}','status',this.value)">${statusOpts.map(o=>`<option value="${o.v}"${o.v===val.status?' selected':''}>${o.l}</option>`).join('')}</select>`:`<span class="tag" style="background:${so.bg};color:${so.c}">${so.l}</span>`}</td>
       <td>${canEdit?`<select class="select-sm" style="color:${co.c}" onchange="updateReqValue('${req.id}','completion',this.value)">${completionOpts.map(o=>`<option value="${o.v}"${o.v===val.completion?' selected':''}>${o.l}</option>`).join('')}</select>`:`<span class="tag" style="color:${co.c}">${co.l}</span>`}</td>
       <td>${canEdit?`<input class="notes-input" placeholder="ملاحظة..." value="${val.notes||''}" onchange="updateReqValue('${req.id}','notes',this.value)">`:`<span style="font-size:11px;color:var(--text3)">${val.notes||'—'}</span>`}</td>
       <td><span style="font-size:10px;color:var(--blue);cursor:pointer" onclick="showHistory('${req.id}','${req.title}')">📋</span></td>
     </tr>`;
-  }).join('')||`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">لا توجد متطلبات في هذا الملف${currentProfile?.role==='admin'?` — <span style="color:var(--g);cursor:pointer" onclick="closeModal('');openModal('new-req')">إضافة متطلب</span>`:''}</td></tr>`;
+  }).join('')||`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">لا توجد متطلبات في هذا الملف${isAdmin?` — <span style="color:var(--g);cursor:pointer" onclick="openModal('new-req')">إضافة متطلب</span>`:''}</td></tr>`;
 }
 
 async function updateReqValue(reqId,field,value){
@@ -841,9 +917,13 @@ function exportCompare(){
 // ─── Settings ───────────────────────────────────
 function renderSettings(){
   document.getElementById('settings-wf-list').innerHTML=workFiles.map(wf=>`
-    <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--gray);border-radius:6px;margin-bottom:6px">
-      <div>${wf.icon||'📁'}</div>
-      <div style="flex:1"><div style="font-size:13px;font-weight:500">${wf.name}</div><div style="font-size:11px;color:var(--text3)">${entities.filter(e=>e.work_file_id===wf.id).length} جهة · ${requirements.filter(r=>r.work_file_id===wf.id).length} متطلب</div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray);border-radius:6px;margin-bottom:6px">
+      <div style="font-size:18px">${wf.icon||'📁'}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${wf.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${entities.filter(e=>e.work_file_id===wf.id).length} جهة · ${requirements.filter(r=>r.work_file_id===wf.id).length} متطلب</div>
+      </div>
+      <button class="btn btn-o" style="font-size:11px" onclick="openEditWF('${wf.id}')"><i class="ti ti-edit"></i> تعديل</button>
       <button class="btn btn-danger" style="font-size:11px" onclick="deleteWF('${wf.id}')"><i class="ti ti-trash"></i></button>
     </div>`).join('')||'<div style="font-size:12px;color:var(--text3);padding:10px">لا توجد ملفات عمل</div>';
 
@@ -862,6 +942,83 @@ function renderSettings(){
 
 async function changeRole(id,role){await api.upd('profiles',id,{role});profiles=profiles.map(p=>p.id===id?{...p,role}:p);renderSettings();showToast('✓ تم تحديث الصلاحية');}
 
+// ─── Edit Work File ───────────────────────────
+function openEditWF(id){
+  const wf=workFiles.find(w=>w.id===id);if(!wf)return;
+  document.getElementById('edit-wf-id').value=id;
+  document.getElementById('edit-wf-name').value=wf.name;
+  document.getElementById('edit-wf-desc').value=wf.description||'';
+  document.getElementById('edit-wf-icon').value=wf.icon||'📁';
+  document.getElementById('edit-wf-color').value=wf.color||'green';
+  openModal('edit-wf');
+}
+async function saveEditWF(){
+  const id=document.getElementById('edit-wf-id').value;
+  const name=document.getElementById('edit-wf-name').value.trim();if(!name)return;
+  const data={name,description:document.getElementById('edit-wf-desc').value.trim(),icon:document.getElementById('edit-wf-icon').value,color:document.getElementById('edit-wf-color').value};
+  await api.upd('work_files',id,data);
+  workFiles=workFiles.map(w=>w.id===id?{...w,...data}:w);
+  closeModal('edit-wf');renderWFNav();renderMain();renderSettings();
+  showToast('✓ تم تحديث ملف العمل');
+}
+
+// ─── Edit Entity ──────────────────────────────
+function openEditEntity(id){
+  const e=entities.find(x=>x.id===id);if(!e)return;
+  document.getElementById('edit-entity-id').value=id;
+  document.getElementById('edit-entity-name').value=e.name;
+  document.getElementById('edit-entity-officer').value=e.officer_name||'';
+  document.getElementById('edit-entity-phone').value=e.officer_phone||'';
+  document.getElementById('edit-entity-email').value=e.officer_email||'';
+  openModal('edit-entity');
+}
+async function saveEditEntity(){
+  const id=document.getElementById('edit-entity-id').value;
+  const name=document.getElementById('edit-entity-name').value.trim();if(!name)return;
+  const data={
+    name,
+    officer_name:document.getElementById('edit-entity-officer').value.trim(),
+    officer_phone:document.getElementById('edit-entity-phone').value.trim(),
+    officer_email:document.getElementById('edit-entity-email').value.trim()
+  };
+  await api.upd('entities',id,data);
+  entities=entities.map(e=>e.id===id?{...e,...data}:e);
+  closeModal('edit-entity');renderWF();
+  showToast('✓ تم تحديث الجهة');
+}
+async function deleteEntity(id){
+  if(!confirm('حذف هذه الجهة وكل بياناتها؟'))return;
+  await api.del('entities',id);
+  entities=entities.filter(e=>e.id!==id);
+  reqValues=reqValues.filter(v=>v.entity_id!==id);
+  renderWF();showToast('🗑 تم حذف الجهة');
+}
+
+// ─── Edit Requirement ─────────────────────────
+function openEditReq(id){
+  const r=requirements.find(x=>x.id===id);if(!r)return;
+  document.getElementById('edit-req-id').value=id;
+  document.getElementById('edit-req-title').value=r.title;
+  openModal('edit-req');
+}
+async function saveEditReq(){
+  const id=document.getElementById('edit-req-id').value;
+  const title=document.getElementById('edit-req-title').value.trim();if(!title)return;
+  await api.upd('requirements',id,{title});
+  requirements=requirements.map(r=>r.id===id?{...r,title}:r);
+  closeModal('edit-req');
+  if(currentPage==='entity')renderEntity();else renderWF();
+  showToast('✓ تم تحديث المتطلب');
+}
+async function deleteReq(id){
+  if(!confirm('حذف هذا المتطلب؟'))return;
+  await api.del('requirements',id);
+  requirements=requirements.filter(r=>r.id!==id);
+  reqValues=reqValues.filter(v=>v.requirement_id!==id);
+  if(currentPage==='entity')renderEntity();else renderWF();
+  showToast('🗑 تم حذف المتطلب');
+}
+
 // ─── CRUD ───────────────────────────────────────
 async function createWorkFile(){
   const name=document.getElementById('wf-name').value.trim();if(!name)return;
@@ -877,9 +1034,16 @@ async function createWorkFile(){
 
 async function createEntity(){
   const name=document.getElementById('entity-name').value.trim();if(!name||!currentWF)return;
-  const e=await api.ins('entities',{work_file_id:currentWF.id,name,officer_name:document.getElementById('entity-officer').value.trim()});
+  const e=await api.ins('entities',{
+    work_file_id:currentWF.id,
+    name,
+    officer_name:document.getElementById('entity-officer').value.trim(),
+    officer_phone:document.getElementById('entity-phone').value.trim(),
+    officer_email:document.getElementById('entity-email').value.trim()
+  });
   if(e){entities.push(e);renderWF();}
-  closeModal('new-entity');document.getElementById('entity-name').value='';document.getElementById('entity-officer').value='';
+  closeModal('new-entity');
+  ['entity-name','entity-officer','entity-phone','entity-email'].forEach(id=>document.getElementById(id).value='');
   showToast('✓ تمت إضافة الجهة');
 }
 
@@ -900,9 +1064,42 @@ async function deleteWF(id){
 
 async function inviteUser(){
   const email=document.getElementById('invite-email').value.trim();if(!email)return;
+  const role=document.getElementById('invite-role').value;
+  const wfId=document.getElementById('invite-wf')?.value;
+  const entityId=document.getElementById('invite-entity')?.value;
+  if(role==='member'&&(!wfId||!entityId)){showToast('⚠️ حدد ملف العمل والجهة للعضو');return;}
   const ok=await api.sendOTP(email);
-  showToast(ok?`✓ تم إرسال دعوة إلى ${email}`:'⚠️ تعذّر الإرسال');
-  if(ok)closeModal('invite');
+  if(ok){
+    // حفظ التعيين مؤقتاً — سيُطبّق عند أول دخول للمستخدم
+    if(role==='member'&&wfId&&entityId){
+      localStorage.setItem(`pending_assignment_${email}`,JSON.stringify({work_file_id:wfId,entity_id:entityId,role}));
+    }
+    showToast(`✓ تم إرسال الدعوة إلى ${email}`);
+    closeModal('invite');
+    document.getElementById('invite-email').value='';
+    document.getElementById('invite-name').value='';
+  } else {
+    showToast('⚠️ تعذّر الإرسال');
+  }
+}
+
+function toggleInviteAssignment(role){
+  document.getElementById('invite-assignment').style.display=role==='member'?'block':'none';
+}
+
+function loadInviteEntities(wfId){
+  const sel=document.getElementById('invite-entity');
+  const wfEnts=entities.filter(e=>e.work_file_id===wfId);
+  sel.innerHTML='<option value="">اختر الجهة...</option>'+wfEnts.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+
+function openInviteModal(){
+  // تعبئة ملفات العمل في قائمة الدعوة
+  const sel=document.getElementById('invite-wf');
+  sel.innerHTML='<option value="">اختر ملف العمل...</option>'+workFiles.map(wf=>`<option value="${wf.id}">${wf.icon||'📁'} ${wf.name}</option>`).join('');
+  document.getElementById('invite-entity').innerHTML='<option value="">اختر الجهة...</option>';
+  document.getElementById('invite-assignment').style.display='block';
+  openModal('invite');
 }
 
 // ─── Calculations ────────────────────────────────
@@ -945,7 +1142,7 @@ function goBack(page){
 
 function updateTopbar(page){
   const crumbs={main:'<i class="ti ti-home" style="font-size:12px"></i>&nbsp;<strong>الداشبورد العام</strong>',wf:currentWF?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;ملفات العمل&nbsp;›&nbsp;<strong>${currentWF.name}</strong>`:'',entity:currentEntity?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;${currentWF?.name}&nbsp;›&nbsp;<strong>${currentEntity.name}</strong>`:'',compare:currentWF?`<i class="ti ti-home" style="font-size:12px"></i>&nbsp;${currentWF.name}&nbsp;›&nbsp;<strong>مقارنة الجهات</strong>`:'',settings:'<i class="ti ti-home" style="font-size:12px"></i>&nbsp;<strong>الإعدادات</strong>'};
-  const btnTxt={main:'ملف عمل جديد',wf:'إضافة جهة',entity:'إضافة متطلب',compare:'تصدير Excel',settings:'حفظ الإعدادات'};
+  const btnTxt={main:'ملف عمل جديد',wf:'إضافة جهة',entity:'',compare:'تصدير Excel',settings:'حفظ الإعدادات'};
   document.getElementById('breadcrumb').innerHTML=crumbs[page]||'';
   document.getElementById('top-btn-text').textContent=' '+(btnTxt[page]||'');
   document.getElementById('btn-share').style.display=['main','wf','compare'].includes(page)?'':'none';
@@ -953,7 +1150,7 @@ function updateTopbar(page){
 }
 
 function topAction(){
-  const actions={main:()=>openModal('new-wf'),wf:()=>openModal('new-entity'),entity:()=>openModal('new-req'),compare:()=>exportCompare(),settings:()=>{}};
+  const actions={main:()=>openModal('new-wf'),wf:()=>openModal('new-entity'),entity:()=>{},compare:()=>exportCompare(),settings:()=>{}};
   (actions[currentPage]||function(){})();
 }
 
